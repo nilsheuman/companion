@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
+    />
+
+    <title>Companion</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+        font-family: sans-serif;
+      }
+      .content {
+        color: yellow;
+        background-color: rgba(30, 30, 30, 0.9);
+        padding: 12px;
+        border-radius: 10px;
+      }
+      input {
+        width: 95%;
+        padding: 6px;
+        border: 2px solid rgb(70,75,78);
+        border-radius: 6px;
+        font-size: 14px;
+        outline: none;
+        color: #fff;
+        background-color: rgb(38,44,47);
+      }
+      input.error {
+        border-color: red;
+      }
+      table {
+        width: 100%;
+        margin-top: 10px;
+        color: white;
+        border-collapse: collapse;
+      }
+      td {
+        padding: 4px;
+      }
+      td:first-child {
+        font-weight: bold;
+        width: 70px;
+      }
+
+      .logo {
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <img src="logo.png" class="logo" />
+    <div class="content">
+      <input id="dateInput" type="text" placeholder="Paste date/time here" />
+      <table>
+        <tr>
+          <td>UTC:</td>
+          <td id="utcValue">–</td>
+        </tr>
+        <tr>
+          <td>UTC+10:</td>
+          <td id="utc10Value">–</td>
+        </tr>
+      </table>
+    </div>
+    <script>
+      const { clipboard, ipcRenderer } = require("electron");
+      const dayjs = require("dayjs");
+      const dayjsParser = require("dayjs-parser");
+      const utc = require("dayjs/plugin/utc");
+      dayjs.extend(dayjsParser);
+      dayjs.extend(utc);
+
+      const input = document.getElementById("dateInput");
+      const utcCell = document.getElementById("utcValue");
+      const utc10Cell = document.getElementById("utc10Value");
+
+      function tryParseAndShow(value) {
+        console.log('tryParseAndShow', value)
+        value = value.replace('AEST', '+10.00')
+
+        // Try ISO first, then fall back to multiple common formats
+        let d = dayjs(value);
+        if (!d.isValid()) {
+          console.log('invalid 1')
+          const formats = [
+            "YYYY-MM-DD HH:mm:ss",
+            "YYYY-MM-DDTHH:mm:ssZ",
+            "DD/MM/YYYY HH:mm",
+            "MM/DD/YYYY HH:mm",
+            "YYYY-MM-DD",
+            "HH:mm:ss",
+          ];
+          for (const f of formats) {
+            d = dayjs(value, f, true);
+            if (d.isValid()) break;
+          }
+        }
+
+        if (!d.isValid()) {
+          input.classList.add("error");
+          utcCell.textContent = "–";
+          utc10Cell.textContent = "–";
+          console.log('invalid 2')
+          return;
+        }
+
+        input.classList.remove("error");
+        // utcCell.textContent = d.utc().toISOString();
+        utcCell.textContent = d.utc().format('YYYY-MM-DD HH:mm:ss');
+        utc10Cell.textContent = d.utc().add(10, "hour").format('YYYY-MM-DD HH:mm:ss');
+      }
+
+      input.addEventListener("input", (e) => {
+        tryParseAndShow(e.target.value.trim());
+      });
+
+      // Listen for shortcut trigger
+      ipcRenderer.on("paste-clipboard", () => {
+        const text = clipboard.readText().trim();
+        input.value = text;
+        tryParseAndShow(text);
+      });
+    </script>
+  </body>
+</html>

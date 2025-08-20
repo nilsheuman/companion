@@ -1,0 +1,11 @@
+node_modules/
+venv/
+*.log
+*.cache
+tmp
+docs
+cache
+LICENSE
+package-lock.json
+package.json
+.gitignore

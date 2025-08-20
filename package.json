@@ -1,0 +1,34 @@
+{
+  "name": "pickle-companion",
+  "version": "0.1.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "companion",
+    "electron"
+  ],
+  "author": "Nils Heuman",
+  "license": "MIT",
+  "description": "Electron app as a useful companion window",
+  "devDependencies": {
+    "electron": "^37.3.1"
+  },
+  "dependencies": {
+    "any-date-parser": "^2.2.3",
+    "body-parser": "^2.2.0",
+    "cors": "^2.8.5",
+    "dayjs": "^1.11.13",
+    "dayjs-parser": "^1.0.6",
+    "express": "^5.1.0",
+    "moment": "^2.30.1",
+    "moment-timezone": "^0.6.0"
+  },
+  "build": {
+    "mac": {
+      "icon": "app-icon.icns"
+    }
+  }
+}
